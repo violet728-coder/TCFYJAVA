@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oracle Red Bull Racing | RB22</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #0a1628;
+      --navy-light: #122240;
+      --black: #050508;
+      --red: #e10600;
+      --red-glow: #ff1a1a;
+      --yellow: #ffd100;
+      --white: #f0f4ff;
+      --muted: #6b7fa3;
+      --grid: rgba(225, 6, 0, 0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── Background layers ── */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-glow {
+      position: fixed;
+      width: 800px;
+      height: 800px;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-glow--red  { background: var(--red);   top: -200px; right: -200px; }
+    .bg-glow--blue { background: #1a3a7a;     bottom: -300px; left: -200px; }
+
+    /* ── Header ── */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: linear-gradient(to bottom, rgba(5,5,8,0.95), transparent);
+      backdrop-filter: blur(8px);
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    .logo span { color: var(--red); }
+
+    nav { display: flex; gap: 2.5rem; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--yellow); }
+
+    .season-badge {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--yellow);
+      border: 1px solid var(--yellow);
+      padding: 0.35rem 0.9rem;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 8rem 3rem 4rem;
+      gap: 2rem;
+    }
+
+    .hero-text { max-width: 560px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 1.5rem;
+    }
+    .eyebrow::before {
+      content: '';
+      width: 32px;
+      height: 2px;
+      background: var(--red);
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+    h1 .accent { color: var(--red); display: block; }
+    h1 .year  { color: var(--yellow); font-size: 0.45em; letter-spacing: 0.3em; vertical-align: super; }
+
+    .hero-desc {
+      font-size: 1.15rem;
+      line-height: 1.7;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+      max-width: 440px;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 2.5rem;
+    }
+    .stat-item { border-left: 2px solid var(--red); padding-left: 1rem; }
+    .stat-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    /* ── 3D Car Viewer ── */
+    .car-stage {
+      position: relative;
+      height: 480px;
+      perspective: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .car-3d {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      transform-style: preserve-3d;
+      transition: transform 0.1s ease-out;
+      cursor: grab;
+    }
+    .car-3d:active { cursor: grabbing; }
+
+    .car-3d-inner {
+      position: relative;
+      transform-style: preserve-3d;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotateX(2deg); }
+      50%       { transform: translateY(-14px) rotateX(-2deg); }
+    }
+
+    .car-image {
+      width: 100%;
+      display: block;
+      border-radius: 4px;
+      filter: drop-shadow(0 30px 60px rgba(225, 6, 0, 0.35))
+              drop-shadow(0 0 40px rgba(26, 58, 122, 0.4));
+      transform: translateZ(40px);
+    }
+
+    /* Holographic scan lines */
+    .car-scan {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(225, 6, 0, 0.04) 3px,
+        rgba(225, 6, 0, 0.04) 4px
+      );
+      pointer-events: none;
+      transform: translateZ(42px);
+      border-radius: 4px;
+    }
+
+    .car-reflection {
+      position: absolute;
+      bottom: -60px;
+      left: 5%;
+      right: 5%;
+      height: 80px;
+      background: linear-gradient(to bottom, rgba(225,6,0,0.12), transparent);
+      filter: blur(20px);
+      transform: rotateX(80deg) translateZ(-20px);
+      border-radius: 50%;
+    }
+
+    /* Orbital ring */
+    .orbit-ring {
+      position: absolute;
+      width: 110%;
+      height: 110%;
+      top: -5%;
+      left: -5%;
+      border: 1px solid rgba(255, 209, 0, 0.15);
+      border-radius: 50%;
+      transform: rotateX(75deg) translateZ(-60px);
+      animation: spin 12s linear infinite;
+    }
+    .orbit-ring::after {
+      content: '';
+      position: absolute;
+      top: -4px; left: 50%;
+      width: 8px; height: 8px;
+      background: var(--yellow);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--yellow);
+    }
+
+    @keyframes spin { to { transform: rotateX(75deg) translateZ(-60px) rotateZ(360deg); } }
+
+    .car-label {
+      position: absolute;
+      bottom: -2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .car-label strong { color: var(--yellow); }
+
+    /* ── Driver Section ── */
+    .driver-section {
+      position: relative;
+      z-index: 1;
+      padding: 6rem 3rem;
+      background: linear-gradient(180deg, transparent, var(--navy) 20%, var(--navy) 80%, transparent);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 4rem;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .section-title em {
+      font-style: normal;
+      color: var(--red);
+    }
+
+    .section-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 5rem;
+      font-weight: 900;
+      color: rgba(225, 6, 0, 0.08);
+      line-height: 1;
+    }
+
+    .driver-card {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 4rem;
+      align-items: center;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .driver-photo-wrap {
+      position: relative;
+    }
+
+    .driver-photo-wrap::before {
+      content: '01';
+      position: absolute;
+      top: -1.5rem;
+      left: -1.5rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 5rem;
+      font-weight: 900;
+      color: var(--red);
+      opacity: 0.25;
+      line-height: 1;
+      z-index: 0;
+    }
+
+    .driver-photo {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
+      border: 2px solid rgba(225, 6, 0, 0.4);
+      filter: grayscale(10%) contrast(1.05);
+    }
+
+    .driver-photo-accent {
+      position: absolute;
+      bottom: 0; right: -12px;
+      width: 60%;
+      height: 4px;
+      background: var(--yellow);
+      z-index: 2;
+    }
+
+    .driver-info h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
+    }
+    .driver-info h3 span { color: var(--yellow); }
+
+    .driver-number {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 6rem;
+      font-weight: 900;
+      color: rgba(255, 209, 0, 0.12);
+      line-height: 1;
+      margin-bottom: 1.5rem;
+    }
+
+    .driver-meta {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .meta-tag {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.4rem 1rem;
+      border: 1px solid rgba(107, 127, 163, 0.4);
+      color: var(--muted);
+    }
+    .meta-tag--red { border-color: var(--red); color: var(--red); }
+
+    .driver-bio {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+      max-width: 520px;
+    }
+
+    .achievements {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    .achievement {
+      background: rgba(10, 22, 40, 0.8);
+      border: 1px solid rgba(225, 6, 0, 0.2);
+      padding: 1.2rem;
+      text-align: center;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .achievement:hover {
+      border-color: var(--red);
+      transform: translateY(-3px);
+    }
+    .achievement-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--yellow);
+    }
+    .achievement-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    /* ── Specs Section ── */
+    .specs-section {
+      position: relative;
+      z-index: 1;
+      padding: 6rem 3rem;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: rgba(225, 6, 0, 0.15);
+      max-width: 1100px;
+      margin: 3rem auto 0;
+      border: 1px solid rgba(225, 6, 0, 0.15);
+    }
+
+    .spec-cell {
+      background: var(--navy-light);
+      padding: 2rem 1.5rem;
+      transition: background 0.2s;
+    }
+    .spec-cell:hover { background: rgba(225, 6, 0, 0.08); }
+
+    .spec-key {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+    .spec-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+    .spec-val small { font-size: 0.65em; color: var(--yellow); }
+
+    /* ── Footer ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      padding: 3rem;
+      border-top: 1px solid rgba(225, 6, 0, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    footer p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+    .footer-accent {
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--red), var(--yellow));
+    }
+
+    /* ── Speed lines decoration ── */
+    .speed-lines {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 200px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+      opacity: 0.4;
+    }
+    .speed-lines::before,
+    .speed-lines::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,209,0,0.5), transparent);
+    }
+    .speed-lines::before { top: -20px; }
+    .speed-lines::after  { top: 20px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      header { padding: 1rem 1.5rem; }
+      nav { display: none; }
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 7rem 1.5rem 3rem;
+        text-align: center;
+      }
+      .hero-text { max-width: 100%; }
+      .hero-desc { max-width: 100%; }
+      .stats-row { justify-content: center; }
+      .car-stage { height: 320px; }
+      .driver-card { grid-template-columns: 1fr; gap: 2rem; }
+      .driver-photo-wrap { max-width: 320px; margin: 0 auto; }
+      .achievements { grid-template-columns: repeat(3, 1fr); }
+      .specs-grid { grid-template-columns: repeat(2, 1fr); }
+      .section-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow--red"></div>
+  <div class="bg-glow bg-glow--blue"></div>
+
+  <header>
+    <div class="logo">Oracle <span>Red Bull</span> Racing</div>
+    <nav>
+      <a href="#car">RB22</a>
+      <a href="#driver">车手</a>
+      <a href="#specs">技术规格</a>
+    </nav>
+    <div class="season-badge">2026 SEASON</div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-text">
+      <div class="eyebrow">Formula 1 World Championship</div>
+      <h1>
+        RB<span class="year">22</span>
+        <span class="accent">GIVE IT WINGS</span>
+      </h1>
+      <p class="hero-desc">
+        2026 赛季全新技术规则下的进化之作。RB22 搭载 Red Bull Ford DM01 动力单元，
+        以 Glossy Blue 复古涂装亮相，代表 Oracle Red Bull Racing 迈入 Ford 动力新纪元。
+      </p>
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-value">4×</div>
+          <div class="stat-label">世界冠军</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">&gt;1000</div>
+          <div class="stat-label">BHP 输出</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">#1</div>
+          <div class="stat-label">车队排名目标</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="car-stage" id="car">
+      <div class="car-3d" id="car3d">
+        <div class="car-3d-inner">
+          <div class="orbit-ring"></div>
+          <img
+            class="car-image"
+            src="images/rb22.jpg"
+            alt="Red Bull Racing RB22 — 2026赛季赛车"
+            draggable="false"
+          >
+          <div class="car-scan"></div>
+          <div class="car-reflection"></div>
+        </div>
+      </div>
+      <div class="car-label">RB22 · <strong>2026 AUSTRALIAN GP</strong> · FREE PRACTICE</div>
+      <div class="speed-lines"></div>
+    </div>
+  </section>
+
+  <section class="driver-section" id="driver">
+    <div class="section-header">
+      <h2 class="section-title">一号车手 · <em>Max Verstappen</em></h2>
+      <div class="section-num">#1</div>
+    </div>
+
+    <div class="driver-card">
+      <div class="driver-photo-wrap">
+        <img
+          class="driver-photo"
+          src="images/verstappen.jpg"
+          alt="Max Verstappen — Oracle Red Bull Racing 一号车手"
+          draggable="false"
+        >
+        <div class="driver-photo-accent"></div>
+      </div>
+
+      <div class="driver-info">
+        <div class="driver-number">33</div>
+        <h3>Max <span>Verstappen</span></h3>
+        <div class="driver-meta">
+          <span class="meta-tag meta-tag--red">#1 Driver</span>
+          <span class="meta-tag">荷兰</span>
+          <span class="meta-tag">四届世界冠军</span>
+          <span class="meta-tag">2016 — 至今</span>
+        </div>
+        <p class="driver-bio">
+          马克斯·维斯塔潘（Max Verstappen）是 Oracle Red Bull Racing 的一号车手，
+          四届 F1 世界冠军（2021、2022、2023、2024）。2026 赛季，他将驾驶全新 RB22，
+          在 Ford 动力单元的加持下，向第五座世界冠军奖杯发起冲击。
+        </p>
+        <div class="achievements">
+          <div class="achievement">
+            <div class="achievement-num">4</div>
+            <div class="achievement-label">世界冠军</div>
+          </div>
+          <div class="achievement">
+            <div class="achievement-num">63</div>
+            <div class="achievement-label">分站冠军</div>
+          </div>
+          <div class="achievement">
+            <div class="achievement-num">111</div>
+            <div class="achievement-label">领奖台</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs-section" id="specs">
+    <div class="section-header" style="max-width:1100px;margin:0 auto;">
+      <h2 class="section-title">RB22 · <em>技术规格</em></h2>
+      <div class="section-num" style="font-size:3rem;">SPEC</div>
+    </div>
+
+    <div class="specs-grid">
+      <div class="spec-cell">
+        <div class="spec-key">动力单元</div>
+        <div class="spec-val">Red Bull Ford <small>DM01</small></div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-key">引擎形式</div>
+        <div class="spec-val">1.6L V6 <small>Turbo Hybrid</small></div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-key">最大功率</div>
+        <div class="spec-val">&gt;1000 <small>BHP</small></div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-key">转速上限</div>
+        <div class="spec-val">15,000 <small>RPM</small></div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-key">最小重量</div>
+        <div class="spec-val">770 <small>KG</small></div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-key">底盘重量</div>
+        <div class="spec-val">185 <small>KG MIN</small></div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-key">轮胎供应商</div>
+        <div class="spec-val">Pirelli <small>P Zero</small></div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-key">润滑油</div>
+        <div class="spec-val">Mobil <small>1</small></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 Oracle Red Bull Racing · Formula 1 World Championship</p>
+    <div class="footer-accent"></div>
+    <p>RB22 · Max Verstappen #1 · Isack Hadjar #6</p>
+  </footer>
+
+  <script>
+    const car3d = document.getElementById('car3d');
+    const stage = document.querySelector('.car-stage');
+    let targetRX = 0, targetRY = 0, currentRX = 0, currentRY = 0;
+
+    stage.addEventListener('mousemove', (e) => {
+      const rect = stage.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width  - 0.5;
+      const y = (e.clientY - rect.top)  / rect.height - 0.5;
+      targetRY = x * 28;
+      targetRX = -y * 18;
+    });
+
+    stage.addEventListener('mouseleave', () => {
+      targetRX = 0;
+      targetRY = 0;
+    });
+
+    // Touch support
+    stage.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const touch = e.touches[0];
+      const rect = stage.getBoundingClientRect();
+      const x = (touch.clientX - rect.left) / rect.width  - 0.5;
+      const y = (touch.clientY - rect.top)  / rect.height - 0.5;
+      targetRY = x * 28;
+      targetRX = -y * 18;
+    }, { passive: false });
+
+    stage.addEventListener('touchend', () => {
+      targetRX = 0;
+      targetRY = 0;
+    });
+
+    function animate() {
+      currentRX += (targetRX - currentRX) * 0.08;
+      currentRY += (targetRY - currentRY) * 0.08;
+      car3d.style.transform = `rotateX(${currentRX}deg) rotateY(${currentRY}deg)`;
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // Parallax on scroll
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY;
+      const inner = document.querySelector('.car-3d-inner');
+      if (inner && scrollY < window.innerHeight) {
+        inner.style.transform = `translateY(${scrollY * 0.08}px)`;
+      }
+    });
+  </script>
+</body>
+</html>
